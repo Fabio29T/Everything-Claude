@@ -7,8 +7,10 @@ readStdin().then(raw => {
 
     // 1. Block dev server outside tmux (allow tmux launcher commands that wrap the dev server)
     const devRe = /(npm run dev\b|pnpm( run)? dev\b|yarn dev\b|bun run dev\b)/;
-    const tmuxDevRe = /^\s*tmux\b.*\b(new|new-session|new-window|split-window)\b.*((npm run dev|pnpm( run)? dev|yarn dev|bun run dev))/;
-    if (process.platform !== 'win32' && devRe.test(cmd) && !tmuxDevRe.test(cmd)) {
+    const tmuxDevRe = /^\s*tmux\b.*\b(new|new-session|new-window|split-window)\b.*(npm run dev\b|pnpm( run)? dev\b|yarn dev\b|bun run dev\b)/;
+    const segments = cmd.split(/&&|\|\||;/).map(s => s.trim()).filter(Boolean);
+    const hasDirectDev = segments.some(seg => devRe.test(seg) && !tmuxDevRe.test(seg));
+    if (process.platform !== 'win32' && hasDirectDev) {
       console.error('[ECC] BLOCKED: Dev server must run in tmux for log access');
       console.error('[ECC] Use: tmux new-session -d -s dev "npm run dev"');
       process.exit(2);
