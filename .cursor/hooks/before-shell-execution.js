@@ -5,8 +5,10 @@ readStdin().then(raw => {
     const input = JSON.parse(raw);
     const cmd = input.command || '';
 
-    // 1. Block dev server outside tmux
-    if (process.platform !== 'win32' && /(npm run dev\b|pnpm( run)? dev\b|yarn dev\b|bun run dev\b)/.test(cmd)) {
+    // 1. Block dev server outside tmux (allow tmux launcher commands that wrap the dev server)
+    const devRe = /(npm run dev\b|pnpm( run)? dev\b|yarn dev\b|bun run dev\b)/;
+    const tmuxDevRe = /^\s*tmux\b.*\b(new|new-session|new-window|split-window)\b.*((npm run dev|pnpm( run)? dev|yarn dev|bun run dev))/;
+    if (process.platform !== 'win32' && devRe.test(cmd) && !tmuxDevRe.test(cmd)) {
       console.error('[ECC] BLOCKED: Dev server must run in tmux for log access');
       console.error('[ECC] Use: tmux new-session -d -s dev "npm run dev"');
       process.exit(2);
