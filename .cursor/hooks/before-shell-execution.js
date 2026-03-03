@@ -15,8 +15,8 @@ readStdin().then(raw => {
         const c = s[i];
         if (c === "'" && !dq) { sq = !sq; cur += c; continue; }
         if (c === '"' && !sq) { dq = !dq; cur += c; continue; }
-        if (!sq && !dq && (c === ';' || (c === '&' && s[i+1] === '&') || (c === '|' && s[i+1] === '|'))) {
-          segs.push(cur.trim()); cur = ''; if (c !== ';') i++; continue;
+        if (!sq && !dq && (c === ';' || (c === '&' && s[i+1] === '&') || (c === '|' && s[i+1] === '|') || (c === '&' && s[i+1] !== '&'))) {
+          segs.push(cur.trim()); cur = ''; if ((c === '&' && s[i+1] === '&') || (c === '|' && s[i+1] === '|')) i++; continue;
         }
         cur += c;
       }
